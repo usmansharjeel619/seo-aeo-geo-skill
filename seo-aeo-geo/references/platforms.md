@@ -86,7 +86,10 @@ How to recognise the platform:
 
 These settings are in the owner's account, so prepare the exact setting.
 
-- Redirect rules: www and old domains → main host (301, keep the path); Always Use HTTPS.
+- For a proxied `www` alias, a [Single Redirect](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/)
+  can match `http.host eq "www.example.com"` and target `concat("https://example.com", http.request.uri.path)`.
+  Use 301 and enable **Preserve query string**. Verify that the rule handles HTTP and HTTPS before forwarding to the
+  origin. If it still takes two hops, identify which layer issues the first redirect and fix its rule order.
 - AI crawlers: the managed robots.txt and the "Block AI bots" / AI Crawl Control setting override or extend your
   robots.txt.
 - Turn Email Address Obfuscation off; it rewrites mailto links into 404s for crawlers.

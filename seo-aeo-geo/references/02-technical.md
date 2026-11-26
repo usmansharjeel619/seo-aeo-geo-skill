@@ -19,9 +19,12 @@ If the audit reports `JS-ONLY-CONTENT`, fix this before anything else.
 
 ## Domain and redirects
 
-- Pick one main host (e.g. `https://example.com`, no www). Add 301 rules for `www.` and any old domain, keeping the
-  path. For example, a Cloudflare redirect rule from `*://www.example.com/*` to `https://example.com/${2}`. Turn on
-  Always Use HTTPS.
+- Pick one canonical HTTPS host, such as `https://example.com`. Redirect each alternate host straight to it with a
+  permanent status (prefer 301), preserving the requested path and query string. Both HTTP and HTTPS on the
+  alternate host must go directly to the canonical HTTPS URL.
+- Apply the host redirect before a generic HTTP-to-HTTPS upgrade can send visitors to HTTPS on the alternate host.
+  Inspect the actual redirect chain before deciding whether the CDN or the origin needs the fix. See the
+  [Cloudflare example](platforms.md#cloudflare-most-common-cdn).
 - Map every old-site URL to its closest new page with a 301, not to the home page. Find the old URLs in Bing,
   DuckDuckGo, Search Console and old sitemaps.
 - **Behind a proxy or tunnel,** make sure the app knows the public host and scheme, or canonicals, sitemap and hreflang
@@ -90,4 +93,14 @@ Template: `templates/robots.txt`.
 ## Check
 
 - Re-run `audit.py`: no critical or high technical findings.
+- Test the home page and a real inner page with query parameters for both schemes on the alternate host. Inspect the
+  first `Location` and the full chain. There should be one permanent redirect and the destination should keep the
+  same path, parameter values and any repeated keys. The canonical HTTPS URL should require zero redirects.
+
+  ```bash
+  curl -sS -L --max-redirs 2 -D - -o /dev/null \
+    -w 'hops=%{num_redirects} final=%{url_effective}\n' \
+    'http://www.example.com/guide?utm_source=seo-audit&check=a%2Bb&check=2'
+  ```
+
 - Use Search Console URL Inspection on 2–3 pages ("URL is on Google", the canonical Google selected = yours).

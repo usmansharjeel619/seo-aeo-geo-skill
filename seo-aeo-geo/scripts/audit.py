@@ -290,24 +290,35 @@ class Audit:
         self.facts["cdn"] = "cloudflare" if "cf-ray" in home["headers"] else ""
         if final.scheme != "https":
             self.add("HTTPS", "critical", "technical", "Main address is not https", f"Final URL: {home['final_url']}")
+
+    def check_host_redirects(self):
         bare = self.host[4:] if self.host.startswith("www.") else self.host
-        variants = [f"http://{bare}/", f"http://www.{bare}/", f"https://www.{bare}/", f"https://{bare}/"]
+        origins = [f"http://{bare}", f"http://www.{bare}", f"https://www.{bare}", f"https://{bare}"]
+        inner_path = "/"
+        for url in self.only_pages or self.sitemap_urls:
+            page = urllib.parse.urlsplit(url)
+            if page.netloc == self.host and page.path not in ("", "/"):
+                inner_path = page.path
+                break
+        sample = inner_path + "?utm_source=seo-audit&seo_check=a%2Bb&seo_check=2"
+        self.facts["redirect_path_and_query_sample"] = sample
         bad = []
-        for v in variants:
-            if urllib.parse.urlsplit(v).netloc == self.host and v.startswith("https://"):
+        for origin in origins:
+            if origin == f"https://{self.host}":
                 continue
-            r = self.get(v)
-            if r["status"] is None:
-                continue  # e.g. www not in DNS: nothing to fix
-            hops = [c[0] for c in r["chain"]]
-            ok = urllib.parse.urlsplit(r["final_url"]).netloc == self.host and r["final_url"].startswith("https://")
-            if not ok:
-                bad.append(f"{v} → {r['final_url']} ({r['status']}): different host, duplicate copy")
-            elif len(hops) > 1 or (hops and hops[0] not in (301, 308)):
-                bad.append(f"{v} → {r['final_url']} via {hops}: use one permanent (301) redirect")
+            for target in ("/", sample):
+                url = origin + target
+                expected = f"https://{self.host}" + target
+                result = self.get(url)
+                hops = [status for status, _ in result["chain"]]
+                if result["status"] is None and not hops:
+                    break  # An unreachable variant cannot be evaluated for redirects.
+                if result["final_url"] != expected or hops not in ([301], [308]) or result["status"] is None:
+                    bad.append(f"{url} → {result['final_url']} via {hops}. Expected {expected} in one permanent hop.")
         if bad:
-            self.add("HOST-REDIRECTS", "high", "technical", "Not every host variant 301-redirects to the main address",
-                     "http, www and non-www must reach the main https address in one 301 hop.", bad)
+            self.add("HOST-REDIRECTS", "high", "technical", "Host redirects must preserve the path and query in one hop",
+                     "Send each HTTP or alternate-host request straight to the canonical HTTPS URL "
+                     "with the same path and query.", bad)
 
     # -- robots.txt
     def check_robots(self):
@@ -643,6 +654,7 @@ class Audit:
             self.check_llms()
         else:
             self.sitemap_urls = []
+        self.check_host_redirects()
         self.check_pages()
         return self.write()
 

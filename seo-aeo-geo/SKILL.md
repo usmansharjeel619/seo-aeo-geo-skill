@@ -42,7 +42,7 @@ Full text: `references/00-ground-rules.md`.
    python3 <skill-dir>/scripts/audit.py https://example.com --max-pages 20 --out ./seo-audit
    ```
    It writes `report.md` (for people) and `report.json` (for agents). It covers:
-   - host and redirects, robots.txt (with a real rule matcher) and Content-Signal
+   - one-hop host redirects and preservation of paths and query strings, robots.txt (with a real rule matcher) and Content-Signal
    - access for 12 search and AI crawlers (robots.txt and a live test)
    - sitemap (index, http/https, lastmod), soft 404s, llms.txt
    - a sampled set of pages: title, description, H1, canonical, hreflang reciprocity, `<html lang>`, JSON-LD types and
