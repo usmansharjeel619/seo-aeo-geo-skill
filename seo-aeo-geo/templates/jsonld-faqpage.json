@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "The question exactly as shown on the page?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The answer exactly as shown on the page, 2–3 factual sentences."
+      }
+    }
+  ],
+  "_comment": "Generate from the visible FAQ block in the page language; never include questions that are not visible."
+}

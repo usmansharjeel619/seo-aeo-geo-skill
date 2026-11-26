@@ -1,0 +1,61 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Example detector 1234-5678",
+  "sku": "1234-5678",
+  "mpn": "1234-5678",
+  "brand": {
+    "@type": "Brand",
+    "name": "MakerName"
+  },
+  "category": "Fire Alarm > Detectors",
+  "description": "Factual summary from the manufacturer datasheet.",
+  "image": "https://example.com/images/1234-5678.webp",
+  "offers": {
+    "@type": "Offer",
+    "url": "https://example.com/shop/1234-5678",
+    "priceCurrency": "SAR",
+    "price": "100.00",
+    "availability": "https://schema.org/InStock",
+    "seller": {
+      "@id": "https://example.com/#organization"
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "SA",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 7,
+      "returnMethod": "https://schema.org/ReturnByMail",
+      "returnFees": "https://schema.org/ReturnShippingFees",
+      "refundType": "https://schema.org/FullRefund",
+      "merchantReturnLink": "https://example.com/terms"
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "25.00",
+        "currency": "SAR"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "SA"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": 1,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 1,
+          "maxValue": 3,
+          "unitCode": "DAY"
+        }
+      }
+    }
+  }
+}

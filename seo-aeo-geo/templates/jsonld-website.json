@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://example.com/#website",
+  "name": "Example",
+  "alternateName": [
+    "Example Company",
+    "example.com"
+  ],
+  "url": "https://example.com/",
+  "inLanguage": "en",
+  "publisher": {
+    "@id": "https://example.com/#organization"
+  }
+}

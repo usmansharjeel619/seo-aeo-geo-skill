@@ -1,0 +1,21 @@
+# Example Company
+> One sentence: what the company does, for whom, where, and since when.
+
+- Company: Example Company Ltd., registration no. 0000000000, City, Country
+- Contact: +00 00 000 0000 · info@example.com · https://example.com/contact
+- How to buy / start: order online (card payment), or request a quote; prices include VAT
+- Delivery and returns: delivery within <country> in N–M working days; returns within N days: https://example.com/terms
+
+## Products and services
+- [Main service](https://example.com/service): one-line factual description
+- [Product family A](https://example.com/family-a): one-line factual description
+
+## Guides
+- [Model A vs B vs C](https://example.com/guides/a-vs-b-vs-c): what it answers, in one line
+- [FAQ](https://example.com/faq): the questions it answers
+
+## Blog
+- [Article title](https://example.com/blog/slug): one line
+
+## Other languages
+- [الصفحة الرئيسية](https://example.com/ar): one-line description in that language

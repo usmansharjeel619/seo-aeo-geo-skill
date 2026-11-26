@@ -1,0 +1,20 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ExampleApp",
+  "url": "https://example.com/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "One factual sentence: what it does and for whom.",
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://example.com/#organization",
+    "name": "Example Company Ltd.",
+    "parentOrganization": {
+      "@type": "Organization",
+      "name": "Parent Company Ltd.",
+      "url": "https://parent.example"
+    }
+  },
+  "_comment": "Add offers ONLY if a public price is shown on the page; never add aggregateRating without real visible reviews."
+}

@@ -1,0 +1,17 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Article title (max ~110 characters)",
+  "description": "Meta description of the article.",
+  "image": "https://example.com/blog/slug/cover.webp",
+  "datePublished": "2026-01-15",
+  "dateModified": "2026-01-20",
+  "inLanguage": "en",
+  "author": {
+    "@id": "https://example.com/#organization"
+  },
+  "publisher": {
+    "@id": "https://example.com/#organization"
+  },
+  "mainEntityOfPage": "https://example.com/blog/slug"
+}

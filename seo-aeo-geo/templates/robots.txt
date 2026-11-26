@@ -1,0 +1,22 @@
+# robots.txt template: adapt the paths, then test every rule against real URLs (rules match by prefix).
+# Content-Signal states the AI policy; the site owner chooses ai-train (yes or no).
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+# Keep asset folders crawlable (Allow lines before any wider Disallow)
+Allow: /assets/
+Allow: /static/
+Allow: /*.css$
+Allow: /*.js$
+# Private or useless-to-index areas. Pages that are ALREADY indexed and must drop out need a noindex tag instead.
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /api/
+Disallow: /*?*sort=
+# Same rules under language prefixes, e.g. /ar/cart
+Disallow: /*/cart
+Disallow: /*/checkout
+Disallow: /*/account
+
+Sitemap: https://example.com/sitemap.xml
