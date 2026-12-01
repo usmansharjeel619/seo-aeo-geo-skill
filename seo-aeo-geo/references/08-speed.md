@@ -1,7 +1,19 @@
 # Step 7: speed and Core Web Vitals
 
-Google ranks on field data from real phones over 28 days, so fix the phone LCP (the largest element shown) first and
-judge the results a month later. On the reference site, mobile pages rated "poor" fell from 6 to 0.
+Google uses field data from real phones over 28 days at the 75th percentile:
+
+| Metric | Good | Poor |
+|---|---|---|
+| LCP (largest element shown) | ≤ 2.5 s | > 4 s |
+| INP (response to taps and clicks; replaced FID in March 2024) | ≤ 200 ms | > 500 ms |
+| CLS (layout shift) | ≤ 0.1 | > 0.25 |
+
+Fix the phone LCP first and judge the results a month later. For INP, cut long JavaScript tasks: defer third-party
+scripts, split bundles, and do less work in click handlers.
+
+Tools:
+- `seo.py speed URL` gives CrUX field data and PageSpeed with `GOOGLE_API_KEY`.
+- `seo.py render URL` gives phone lab LCP, CLS and long tasks without a key. On the reference site, mobile pages rated "poor" fell from 6 to 0.
 
 ## Measure first
 

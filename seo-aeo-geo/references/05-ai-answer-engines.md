@@ -1,91 +1,168 @@
 # Step 4: AEO and GEO (AI answer engines)
 
-AI systems quote sites that:
+AI answers are chosen in two steps:
 
-- they can reach,
-- state facts plainly,
-- answer questions in the words people ask,
-- and whose company facts match everywhere.
+1. **Retrieval.** The engine searches its index (Google's index, Bing's index, or the engine's own crawl).
+2. **Selection.** It picks passages it can quote.
 
-On the reference site this produced 1,890 impressions in Google's AI features in under 4 weeks. Bing Copilot citations
-took longer.
+A page is cited only if:
 
-## 1. Let the AI crawlers in (ask the owner first)
+- it is in that index;
+- it is allowed to be shown;
+- it states the answer plainly;
+- the brand is known from other sites.
 
-| Crawler | Owner | Used for |
+Google says it directly: optimising for its AI features "is still SEO". Its May 2026 AI optimisation guide says there
+are "no additional technical requirements".
+
+Evidence and sources are in `docs/RESEARCH.md` in the repository, checked 2026-12-01.
+
+## 1. Be eligible
+
+| Engine | What decides eligibility | Check |
 |---|---|---|
-| Googlebot / Bingbot | Google / Microsoft | search, and AI Overviews and Copilot (they read the search index) |
-| Google-Extended | Google | robots.txt control token only: use in Gemini apps and Vertex AI |
-| GPTBot | OpenAI | training |
-| OAI-SearchBot | OpenAI | ChatGPT search results |
-| ChatGPT-User | OpenAI | fetches a page when a user asks |
-| ClaudeBot | Anthropic | training |
-| Claude-SearchBot | Anthropic | Claude search |
-| Claude-User | Anthropic | fetches a page when a user asks |
-| PerplexityBot | Perplexity | Perplexity search index |
-| Applebot-Extended | Apple | robots.txt control token: Apple Intelligence |
-| CCBot | Common Crawl | open web corpus used by many models |
+| Google AI Overviews / AI Mode | indexed, snippet allowed, **and the site is included under Search Console → Settings → Search generative AI control** (rolled out worldwide on 31 Aug 2026) | URL Inspection; that setting = included; no `nosnippet`, no `max-snippet:0` on pages meant to be cited |
+| Bing Copilot | Bing index; `NOARCHIVE` keeps content out of Copilot answers; `NOCACHE` limits it to URL, title and snippet | `audit` flags NOARCHIVE / NOSNIPPET |
+| ChatGPT search | **OAI-SearchBot** allowed (changes take about 24 h); results come from its own retrieval, which rarely matches Google or Bing | robots.txt and CDN |
+| Claude | **Claude-SearchBot** (search index) and Claude-User (user fetches) | robots.txt and CDN |
+| Perplexity | **PerplexityBot** (index; not used for training) and Perplexity-User | robots.txt and CDN; Cloudflare Bot Fight Mode cannot be bypassed with a WAF rule |
+| Apple (Siri, Safari, Apple Intelligence answers) | **Applebot**; if robots.txt does not name it, it follows Googlebot's rules; opt out of AI answers with `nosnippet` | robots.txt |
+| Meta AI | **Meta-WebIndexer** (search and citations); Meta-ExternalAgent is training | robots.txt |
+| DuckDuckGo DuckAssist | DuckAssistBot | robots.txt |
 
-- Check **both** your robots.txt and the CDN. Cloudflare's managed robots.txt and its "Block AI bots" / AI Crawl
-  Control settings can block these crawlers without touching your own file; a staging zone here did exactly that. The
-  audit flags `ROBOTS-CDN-MANAGED` and `ROBOTS-BLOCKS-AI`.
-- State the policy in robots.txt: `Content-Signal: search=yes, ai-input=yes, ai-train=yes`. The owner chooses
-  ai-train; ai-input covers answers grounded on your pages.
-- A crawler user agent sent from your own machine may get a 403 or challenge from a CDN that verifies crawler IPs; that
-  is normal. Use the CDN's bot analytics or the AI engines' own tools to confirm real access.
+## 2. Crawlers: citations vs training (the owner decides training)
 
-## 2. Make the content readable without JavaScript
+| Crawler | Used for | Blocking it… |
+|---|---|---|
+| Googlebot, Bingbot, Applebot | search **and** the AI features built on search | removes you from search and AI answers |
+| OAI-SearchBot, Claude-SearchBot, PerplexityBot, Meta-WebIndexer, DuckAssistBot | AI search answers and citations | removes you from that assistant's answers |
+| ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher | fetching a page a user asked about (may ignore robots.txt) | stops live fetches |
+| GPTBot, ClaudeBot, CCBot, Meta-ExternalAgent, Bytespider | model training | only stops future training; **no effect on citations** |
+| Google-Extended, Applebot-Extended | robots.txt tokens, not crawlers: training and grounding for Gemini apps / Vertex AI and Apple models | **no effect on Google Search, AI Overviews or AI Mode** |
+| `__usage_ai-training` | cross-vendor training opt-out group (IETF draft, Oct 2026). Anthropic honours it; Google plans to in early 2027. `User-agent: *` does not match it | training only |
+| OAI-AdsBot, GoogleOther | ad landing-page checks, Google research and development | — |
 
-See `02-technical.md`. A JavaScript-only page is invisible to most AI crawlers.
+- **Default recommendation:** allow every search and answer crawler, even when the owner refuses training.
+- `seo.py robots-gen --no-ai-train` writes exactly that. It keeps the per-bot training blocks, because those work today,
+  and adds the `__usage_ai-training` group.
+- **Check the CDN as well as robots.txt.** Cloudflare's managed robots.txt, "Block AI bots" and AI Crawl Control
+  can block crawlers without anyone touching the file.
+  - A crawler user agent sent from your own machine often gets a 403 or a challenge. That is normal.
+  - Prove real access from server logs: `seo.py logs` checks each hit against the vendors' published IP ranges.
+- `Content-Signal: search=yes, ai-input=yes, ai-train=no` is a harmless statement of intent. No major engine has
+  said it honours it, so never present it as a control.
 
-## 3. Answer-first FAQ blocks
+## 3. Content must be in the raw HTML
 
-- On every key service page and major category, add 3–5 real questions buyers ask. Find them in Search Console queries,
-  sales emails and "People also ask".
-- Answer each in 2–3 factual sentences that make sense on their own, without "as mentioned above". Include the entity
-  name, the number, the place or the model.
-- Provide every language. Add FAQPage markup built from the visible block (step 3).
-- On the reference site: 34 questions on 9 service pages, then 3 for each guided shop category.
+AI crawlers fetch JavaScript files but do not run them (Vercel/MERJ log study). Google and Apple do render. A
+client-rendered page is blank to ChatGPT, Claude and Perplexity. Run `seo.py render URL`: at least 90 % of the
+rendered text must already be in the raw HTML. Fixes are in `02-technical.md` and `platforms.md`.
 
-## 4. /llms.txt
+## 4. Write pages that answer, for people
 
-Template: `templates/llms.txt`.
+What the evidence supports:
 
-- Generate it from the live site so it never goes stale. It contains:
-  - one sentence on what the company does, where, and since when;
-  - the company facts;
-  - the main pages grouped by topic, each with its title and a one-line description;
-  - how to buy or start.
-- Keep the "how to buy" lines tied to the real state; for example, show "order online" only while online orders are
-  open.
-- Serve it as `text/plain` at `/llms.txt`. A single-page-app fallback must not answer it with HTML.
+- **Titles, H2s and opening paragraphs that match the questions people ask.** A 2026 study of 158k ChatGPT answers
+  found this was the only page property that mattered within a site. Find the real questions in Search Console
+  (`seo.py gsc` → question_queries), in sales e-mails and in People also ask.
+- **Answer first.** One to three sentences under the H1 say what the page offers, for whom, where, and the key number.
+  Each question heading is followed by a 40-60 word answer that makes sense on its own. Avoid "as mentioned above".
+- **Statistics, named quotations and cited sources.** In the GEO paper (KDD 2024) these were the best methods: up
+  to +30-40 % visibility in generative answers. Every number and quote must be real and attributed.
+- **Lists and tables** for specs, steps and comparisons. **Do not hide key answers only in tabs, PDFs or images**
+  (Bing's guidance).
+- **Non-commodity content.** Every key page needs at least one fact, number, photo or experience that only this
+  business can state: its own prices, stock, lead times, project references, test results. Google calls this
+  "non-commodity"; the video calls it "information gain". It is what an AI cannot get elsewhere.
+- **Cover the follow-up questions on the same page.** AI engines expand a query into sub-questions ("query fan-out").
+  Answer the obvious next questions in sections of the page. **Never make a page per variant**: Google treats that as
+  scaled content abuse.
+- **Trust.** A named author with a bio and profile link, an About page with real company facts, visible sources, and
+  honest dates. Change `dateModified` only when the content really changed.
+- **One topic per URL, essential facts near the top, consistent entity names** (Bing's guidance).
 
-## 5. One entity, same facts everywhere
+`seo.py content URL --competitors <pages that rank>` scores these signals and lists what the ranking pages have and
+this page lacks.
 
-- The company name (in every language), address, phone, email, registration number and logo must match on the
-  website, the structured data, Google Business Profile, LinkedIn and partner/maker listings.
-- On the reference site, three different office numbers turned up (website, a maker's partner list, Maps); the owner
-  confirmed one and every source was corrected to it.
-- For a product owned by a company, show the link both ways: on the product site, "A product of <Company>" with
-  `parentOrganization`; on the company site, a page about the product linking to it.
+## 5. One entity, the same facts everywhere
 
-## 6. Specific, citable content
+- Company name (in every language), address, phone, e-mail, registration number and logo must match on the site, in
+  the structured data (one `@id`), on Google Business Profile, LinkedIn, partner and maker listings, Wikidata and
+  directories. `audit` flags different phones and several `@id`s.
+- `sameAs` lists the official profiles.
+- If the business is notable (press, registrations, awards), a Wikidata item that names the official website (P856)
+  links it to the knowledge graphs. `seo.py presence` checks this. Use real, citable sources only.
 
-- Use project references with names and cities, product families with model numbers, comparison guides ("A vs B vs
-  C"), "how it works" steps, supported formats and channels, and delivery/return terms with numbers.
-- Avoid marketing adjectives, and keep claims verifiable. An AI answer repeats a wrong claim confidently, so confirm
-  every claim with the owner first.
+## 6. Be mentioned (the off-site lever for AI)
 
-## 7. Agent-ready pages
+- Brand mentions on other sites correlate with AI Overview visibility far more than links do (Ahrefs, 75k brands:
+  0.66 against 0.33 for Domain Rating).
+- AI engines prefer **earned media**: independent reviews, press, comparison sites, industry associations, YouTube,
+  and real forum participation. Brand pages win mainly for transactional queries (price, buy, stock).
+- Practical steps are in `09-off-site.md`. Inauthentic or seeded mentions do not work and break policies.
 
-- Run PageSpeed Insights' Agentic Browsing audit; on the reference site it went from 2/3 to 3/3.
-- Give dialogs an accessible name (cookie bar `aria-label="Cookie consent"`, chat widget).
-- Label the main form for browser agents. The WebMCP attributes `toolname="request_quote"` plus `tooldescription` are
-  optional. Never auto-submit.
+## 7. llms.txt (optional, honest status)
 
-## Measure
+- No major engine has said it reads llms.txt, and Google says it ignores it.
+- In a log study of 137k sites, 97 % of llms.txt files received zero requests in a month. The few fetches were mostly
+  GPTBot and coding agents.
+- It is cheap and harmless, and some developer and agent tools read it. Generate it from the live site
+  (`seo.py llms URL`), serve it as `text/plain`, and keep it truthful.
+- Never report it as an AI-visibility fix.
 
-- Google Search Console → Generative AI features report (impressions per page).
-- Bing Webmaster Tools → AI Performance (Copilot citations).
-- Monthly, ask ChatGPT, Perplexity, Gemini and Claude the 5 questions buyers ask. Record whether the site is named or
-  cited.
+## 8. Agent-ready pages
+
+- Give buttons, links and form fields accessible names.
+- Label dialogs (cookie bar, chat).
+- Keep the main action (buy, quote, book) a real `<a>` or `<button>` in the HTML. Never auto-submit.
+- Lighthouse 13 has an experimental "Agentic Browsing" category; run it when available.
+
+## 9. Measure (rates, not single checks)
+
+- **Google:** Search Console → Generative AI performance report. It shows AI Overviews and AI Mode impressions by
+  page, country and date, but no clicks and no queries. Data starts around 18 May 2026.
+- **Bing:** Webmaster Tools → AI Performance. It shows citations, cited pages, grounding queries and citation share.
+  The grounding queries are content ideas.
+- **Visits:**
+  - GA4 has an "AI Assistant" channel. Add a custom rule for `perplexity.ai` and `claude.ai`, because Perplexity
+    lands in Referral.
+  - ChatGPT links carry `utm_source=chatgpt.com`.
+  - `seo.py logs` counts AI referrals from server logs.
+- **Answer panel:**
+  - AI answers differ in more than 99 % of repeated runs, so measure the **share of runs** that mention or cite the
+    brand.
+  - Use 10-20 buyer prompts per language × 6 engines × 3 runs, logged out, every month:
+    `seo.py citations template`, then `score`.
+
+## 10. When an AI answer is wrong about the business
+
+1. Correct the page and anything that repeats the wrong fact: profiles, directories, Wikidata. Then request a
+   recrawl.
+2. If it is urgent, the Search Console Removals tool hides a URL for about 6 months.
+3. If a syndication partner's copy gets the credit, ask them to add noindex or a canonical to yours.
+4. Send feedback with the link under the AI answer, and keep the evidence in the log.
+
+## Myths. Do not do these, and do not sell them.
+
+1. "llms.txt gets you into ChatGPT, Google AI or Perplexity." There is no evidence, and Google ignores it.
+2. "You need special schema or FAQ markup for AI Overviews." Google says no. Schema earns rich results, not AI
+   inclusion.
+3. "FAQ schema gives FAQ rich results." Google stopped showing them on 7 May 2026. HowTo results ended in 2023.
+4. "Blocking Google-Extended removes you from AI Overviews." It does not. Use the Search Console control or
+   nosnippet.
+5. "Blocking GPTBot or ClaudeBot hides you from ChatGPT or Claude answers." It does not. Those are training bots.
+6. "Content-Signal controls AI use." No major engine has committed to it.
+7. "Chunk pages into tiny pieces or write a separate version for AI." Google says no. Write clear sections for
+   people.
+8. "Make a page for every long-tail or fan-out question." That is scaled content abuse.
+9. "Rank in the top 10 and you will be in the AI Overview." In 2026 only about 38 % of cited pages ranked in the top
+   10.
+10. "Keyword stuffing or 'AI-engineered' wording helps." It gave about no gain in the GEO paper, and Bing now treats
+    it as abuse.
+11. "Self-ranking 'best X' listicles are a safe hack." They gave short-term lifts, then fell 30 % month-on-month, with
+    reports of demotions.
+12. "Bump the date to look fresh." Google says not to.
+13. "Hidden instructions for LLMs in the page." This is prompt injection and a spam-policy violation. `audit` flags
+    it.
+14. "One prompt check shows our AI ranking." Measure rates over repeated runs.
+15. "Buy or seed mentions." Only genuine earned mentions correlate.

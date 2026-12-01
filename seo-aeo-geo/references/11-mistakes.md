@@ -23,3 +23,20 @@ Each of these cost a day or more on a real site. Check for them up front.
 | Proxy without host headers | Sitemap, canonicals and hreflang came out as `http://` | Pass the public host and scheme to the app |
 | Duplicate business listing | A new Business Profile became a "Duplicate" of an old one with a wrong address | Search for existing listings first |
 | Unconfirmed facts | Three different office numbers across website, partner list and Maps | One confirmed set of company facts, everywhere |
+
+## From research and other sites (2025-2026)
+
+| Mistake | What happens | Lesson |
+|---|---|---|
+| Selling llms.txt as an AI fix | 97 % of llms.txt files get no requests; Google ignores it | Optional extra only |
+| Expecting FAQ rich results | FAQ results ended on 7 May 2026 | Keep visible Q&A for people and answers; the markup is optional |
+| Blocking Google-Extended to "leave AI Overviews" | It controls Gemini training and grounding, not Search | Use the Search Console generative AI control or nosnippet |
+| Blocking GPTBot / ClaudeBot to stay out of answers, or allowing them to get in | These are training bots; citations come from OAI-SearchBot / Claude-SearchBot | Decide search and training separately |
+| A page per keyword or fan-out variant | Scaled content abuse | Cover follow-up questions in sections of one page |
+| Self-ranking "best X" listicles | Short-term citations, then a decline and demotion risk | Fair comparisons with criteria and data |
+| Date bumps without changes | Google says not to; it erodes trust | Change dates only with real edits |
+| Unreviewed AI-written titles, descriptions, JSON-LD and alt text | Wrong facts at scale; spam risk | A person checks every generated field |
+| Hidden text for LLMs | Spam policy now covers AI answers | Never; `audit` flags it |
+| One prompt check as "AI ranking" | Answers differ in > 99 % of runs | Panel rates over repeated runs |
+| noarchive / nocache from a CMS or paywall plugin | Bing keeps the page out of Copilot answers | Remove from pages meant to be cited |
+| Key answers only inside tabs, PDFs or images | Harder for answer engines to lift | Put the answer in the page text |

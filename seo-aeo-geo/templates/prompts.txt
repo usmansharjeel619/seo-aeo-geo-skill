@@ -1,0 +1,8 @@
+best supplier of <product> in <city>
+<product> price in <country>
+where can I buy genuine <brand> <part number> in <country>?
+<product A> vs <product B>: which should I choose for <use>?
+who installs <service> in <city>?
+is <company> a reliable <service> company?
+how long does delivery of <product> take to <city>?
+what does <standard/regulation> require for <use>?

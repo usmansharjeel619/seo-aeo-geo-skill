@@ -1,5 +1,7 @@
-# robots.txt template: adapt the paths, then test every rule against real URLs (rules match by prefix).
-# Content-Signal states the AI policy; the site owner chooses ai-train (yes or no).
+# robots.txt template: adapt the paths, then test every rule against real URLs (rules match by prefix):
+#   python3 scripts/seo.py robots https://example.com --test /cart /terms-and-conditions
+# Or generate one from the owner's AI policy: python3 scripts/seo.py robots-gen --sitemap URL [--no-ai-train]
+# Content-Signal is a statement of intent only (no major engine has said it honours it).
 
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -20,3 +22,14 @@ Disallow: /*/checkout
 Disallow: /*/account
 
 Sitemap: https://example.com/sitemap.xml
+
+# --- Only if the owner says NO to AI training (citations in AI search stay allowed) ---
+# User-agent: __usage_ai-training
+# User-agent: GPTBot
+# User-agent: ClaudeBot
+# User-agent: Google-Extended
+# User-agent: Applebot-Extended
+# User-agent: CCBot
+# User-agent: Meta-ExternalAgent
+# User-agent: Bytespider
+# Disallow: /

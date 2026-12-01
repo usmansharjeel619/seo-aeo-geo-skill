@@ -18,6 +18,29 @@ Write in the words buyers actually search, taken from Search Console queries, no
 - **Generate in bulk with a script:** dry run first, idempotent, never overwriting text a person typed. Cover every
   product, category, shop and page, in every language.
 
+## Page building blocks that win (check with `seo.py content URL --competitors …`)
+
+Compare your page with the 3-5 pages that rank for its query. Add what they have and you lack, as long as it fits the
+buyer and uses real facts.
+
+- **Answer first:** 1-3 sentences under the H1, or a short "key facts" list of about 5 bullets that answers the main
+  question.
+- **Question headings:** 4-8 real buyer questions as H2/H3, each answered in 2-3 sentences (40-60 words) that make sense
+  on their own. Use the words buyers use (Search Console queries), not keyword stuffing.
+- **Comparison table** on pages that compare models, options or prices, as a real HTML `<table>` with header cells, not
+  an image.
+- **Author block** on articles and guides: name, role, photo, a short line on experience, and a link to the profile
+  (LinkedIn), plus `author` in the markup.
+- **Information gain:** at least one thing the other pages do not have, such as your own prices and lead times,
+  project references, test results, original photos or a named expert's comment.
+- **A clear call to action that matches intent.**
+  - Buying queries (price, buy, "X vs Y", "alternatives") → buy, quote or book.
+  - Learning queries → a guide or a download, with a softer next step.
+  - Repeat the action after the key sections. Keep sticky bars small on phones so they do not cover content or
+    shift the layout.
+- **Social proof:** named projects, customers or results with numbers, linked to case pages. Use only real ones.
+- **Video** where it explains better: embed your own YouTube explainer on the page.
+
 ## Headings and page text
 
 - One H1 that contains the main phrase. If people search a word the page never uses, add it: every "IoT" search went
@@ -30,6 +53,12 @@ Write in the words buyers actually search, taken from Search Console queries, no
   removed from three of them.
 - Remove filler phrases. Specific facts (names, numbers, model numbers, project names, delivery terms) rank and get
   cited.
+
+## Cover the next questions on the same page
+
+AI engines and Google expand a query into related sub-questions ("query fan-out"). Answer the obvious next questions
+(cost, time, compatibility, alternatives, how to choose) in sections of the same page. Never create a separate thin
+page per variant: Google treats that as scaled content abuse.
 
 ## Guides for weak searches
 

@@ -1,0 +1,22 @@
+{
+  "_note": "Only facts the owner confirmed. Leave a key out rather than guess. Used by seo.py run/schema-gen/llms.",
+  "name": "Example Company",
+  "legal_name": "Example Company Ltd.",
+  "alternate_names": ["Example", "شركة المثال"],
+  "url": "https://example.com/",
+  "type": "LocalBusiness",
+  "logo": "https://example.com/logo.png",
+  "description": "One factual sentence: what the company does, for whom, where.",
+  "summary": "One factual sentence for llms.txt (what, for whom, where, since when).",
+  "telephone": "+966 11 000 0000",
+  "email": "info@example.com",
+  "address": {"street": "1 Example Road", "city": "Riyadh", "region": "Riyadh Province", "postal_code": "00000", "country": "SA"},
+  "geo": {"lat": 24.7136, "lng": 46.6753},
+  "opening_hours": ["Su-Th 09:00-18:00"],
+  "same_as": ["https://www.linkedin.com/company/example", "https://www.youtube.com/@example"],
+  "founded": "2012",
+  "registration": {"name": "Commercial Registration", "value": "0000000000"},
+  "areas_served": ["Saudi Arabia"],
+  "languages": ["en", "ar"],
+  "how_to_buy": "Order online (card payment) or request a quote; prices include VAT"
+}

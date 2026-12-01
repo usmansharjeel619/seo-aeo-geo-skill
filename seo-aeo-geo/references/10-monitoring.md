@@ -16,7 +16,10 @@ Check weekly, act on what changed, and record the same numbers each time so tren
 - **Page indexing:** indexed and not-indexed counts; any new reason other than the expected ones.
 - **Sitemaps:** last read date and discovered count, in Google and Bing.
 - **Product snippets / Merchant listings / FAQ:** valid and invalid counts; validation status for each issue.
-- **AI features:** the Generative AI features report (Google) and AI Performance (Bing Copilot citations).
+- **AI features:** Search Console → Generative AI performance report (impressions; no clicks or queries) and Bing →
+  AI Performance (citations, grounding queries, citation share).
+- **Automated check:** `seo.py run <site> --out week-NN` and then `seo.py compare week-PREV/report.json
+  week-NN/report.json`. Act on anything new.
 - **IndexNow job log:** URLs sent per day, no errors.
 - **Live spot check:**
   - `python3 scripts/audit.py <site> --max-pages 10`
@@ -30,7 +33,16 @@ Check weekly, act on what changed, and record the same numbers each time so tren
 - A site crawl (Ahrefs Webmaster Tools Site Audit): broken links, redirects, hreflang, titles.
 - Bing recommendations and the Search Console Links report.
 - Brand search on Google, Bing and DuckDuckGo: do old pages, a wrong address or old ads still show?
-- Ask ChatGPT, Perplexity, Gemini and Claude the buyers' top 5 questions. Is the site named or cited?
+- **AI answer panel.** AI answers change from run to run, so measure rates:
+  1. `seo.py citations template --prompts prompts.txt` creates the panel: 10-20 buyer prompts per language ×
+     ChatGPT, Perplexity, Google AI Mode, Gemini, Copilot, Claude × 3 runs, logged out or in a clean profile.
+  2. Fill in mentioned (y/n), cited our URL (y/n), cited URLs and wrong facts.
+  3. `seo.py citations score panel.csv` gives mention and citation rates with 95 % intervals, plus the most-cited
+     domains. These are where to earn mentions.
+- **Analytics.** GA4 AI Assistant channel plus a custom rule for perplexity.ai and claude.ai; `utm_source=chatgpt.com`;
+  `seo.py logs access.log` for verified crawler visits and AI referrals.
+- **Search Console Queries.csv** → `seo.py gsc`: new striking-distance and question queries feed the next content
+  work.
 
 ## Numbers to record each time
 

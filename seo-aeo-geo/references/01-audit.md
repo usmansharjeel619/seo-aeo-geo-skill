@@ -6,10 +6,11 @@ first audit found 9 real problems in one afternoon.
 ## 1. Automated part
 
 ```bash
-python3 scripts/audit.py https://example.com --max-pages 20 --out ./seo-audit
+python3 scripts/seo.py run https://example.com --brand "Brand" --facts facts.json --out baseline
 ```
 
-Read `report.md`, then confirm each finding by hand. The script checks:
+`run` combines audit, crawl, render, speed, presence, llms and schema-gen. Read `baseline/report.md`, then confirm each
+critical and high finding by hand. The audit part checks:
 
 | Area | Checks |
 |---|---|
@@ -54,6 +55,7 @@ Look for:
 
 | Tool | Record |
 |---|---|
+| Google Search Console → Settings | **Search generative AI control = included** (otherwise no AI Overviews or AI Mode) |
 | Google Search Console | clicks, impressions, CTR and average position (28 days); indexed and not-indexed counts with reasons; sitemap "discovered" count; Core Web Vitals groups; enhancements (product snippets, merchant listings); Generative AI features report |
 | Bing Webmaster Tools | sitemap status, SEO recommendations, AI Performance (Copilot citations) |
 | PageSpeed Insights (mobile) | home, a category or listing page, a detail page: field LCP, FCP, CLS, INP and TTFB; the LCP element; Agentic Browsing audit |

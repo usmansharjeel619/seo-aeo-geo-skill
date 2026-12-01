@@ -1,98 +1,134 @@
 # SEO · AEO · GEO agent skill
 
-An agent skill for Claude Code, OpenAI Codex or any agent that reads `SKILL.md`. Give it a website link, and it:
+An agent skill for Claude Code, OpenAI Codex, or any agent that reads `SKILL.md`. It makes a website rank in Google
+and Bing **(SEO)**, appear in AI Overviews, AI Mode and Copilot **(AEO)**, and get cited by ChatGPT, Claude,
+Perplexity and Gemini **(GEO)**.
 
-1. **Audits** the site: a bundled, dependency-free Python script checks host and redirects, robots.txt, the sitemap,
-   soft 404s and llms.txt, crawler access for 12 search and AI crawlers, and a sample of pages (titles, descriptions,
-   H1, canonical, hreflang, structured data, FAQ markup, Open Graph, JavaScript-only content, speed). It then adds the
-   manual dashboard checks.
-2. **Reports** the findings ranked by severity, with the fix, the effort and who must act, and asks the owner only the
-   decisions an agent should not make.
-3. **Fixes everything** in a safe order: technical, on-page, structured data, AI answer engines, feeds, indexing, speed,
-   off-site. Each step has a check that proves it worked.
-4. **Monitors** weekly and monthly with the same numbers, so progress is measurable.
+**You run it once.** It asks every question at the start: site, mode of work, access, facts, markets, competitors,
+AI policy, content and reporting. Then it works without stopping:
 
-The three goals:
+1. measures the site;
+2. plans the work;
+3. fixes in a safe order and verifies each fix;
+4. re-measures and compares;
+5. announces the changes to search engines;
+6. hands over a report, an owner to-do list and a monitoring plan.
 
-- **SEO**: rank in Google and Bing.
-- **AEO** (answer engine optimisation): be the answer in Google AI Overviews, Bing Copilot and voice assistants.
-- **GEO** (generative engine optimisation): be read and cited by ChatGPT, Claude, Perplexity and Gemini.
+## What's inside: 15 tested tools
 
-The method comes from real work on a live bilingual (English + Arabic) e-commerce site. In under four weeks after launch
-it went to roughly 4× daily Google clicks, about 2× indexed pages, 0 invalid product markup, 0 "poor" mobile Core Web
-Vitals URLs and its first ~1,900 impressions in Google's AI features. The mistakes that cost time there are written
-down in `references/11-mistakes.md` so you don't repeat them.
+All the tools are behind one command-line entry point, `scripts/seo.py`. They need Python 3.9+ and the standard
+library only. Playwright is optional.
+
+```bash
+python3 seo-aeo-geo/scripts/seo.py run https://example.com --brand "Example" --competitors https://rival.com/page
+```
+
+| Tool | What it finds |
+|---|---|
+| `run` | Everything below, in one go. Writes `report.md`, a shareable `report.html`, and `report.json` with SEO, AEO and GEO scores and a ranked action plan |
+| `audit` | **https and hosts:** host redirects in one hop that keep the path and query string; HSTS.<br>**robots.txt:** a Google-accurate matcher; rules that block assets.<br>**Crawlers:** 23 search and AI crawlers, checked in robots.txt and with a live fetch; challenge pages; "AI bot gets no text".<br>**Sitemap:** HTML-instead-of-XML, http URLs, wrong or fake lastmod, redirects, noindex, blocked URLs.<br>**Errors:** soft 404s.<br>**Pages:** titles, descriptions, H1, canonical (missing, multiple, http, other host, not self), hreflang (codes, self, reciprocity, broken targets), noindex / nosnippet / max-snippet:0 / noarchive.<br>**Structured data:** JSON-LD parse errors and **Google's required properties**.<br>**Content:** answerability score; hidden prompt-injection text; filler phrases; thin content; articles without an author.<br>**Media and speed:** lazy-loaded LCP image, image dimensions, render-blocking JS, heavy HTML, mixed content.<br>**Links and trust:** broken internal links, About and Contact pages, entity consistency (one @id, one phone, sameAs) |
+| `crawl` | Internal link graph: click depth, orphan pages, broken links, redirect chains, generic or empty anchors, pages missing from the sitemap |
+| `render` | Raw HTML vs rendered page: what AI crawlers see vs what Google sees, and the title, canonical, robots and schema that JavaScript changes. Phone lab LCP, CLS and long tasks |
+| `speed` | Field Core Web Vitals (CrUX) and PageSpeed, with your `GOOGLE_API_KEY`; lab fallback without a key |
+| `content` | Answer-first openings, question headings with short answers, statistics, quotes, cited sources, tables, author and dates. **Gap against the competitor pages that rank** |
+| `schema` / `schema-gen` | Validates against Google's rich-result requirements. Builds Organization and WebSite markup from confirmed facts, without inventing values |
+| `robots` / `robots-gen` | Who your robots.txt lets in, with tests for real paths. Writes a robots.txt from your AI policy (search vs training, `__usage_ai-training`) |
+| `llms` | An llms.txt draft built from the live site |
+| `presence` | Pages in Common Crawl (the open corpus LLMs train on), Wayback history, Wikidata entity |
+| `gsc` | From a Search Console CSV export: striking-distance queries, CTR gaps, question queries, brand share, cannibalisation |
+| `citations` | AI-answer panel (prompts × engines × runs). Mention and citation rates with 95 % confidence intervals, wrong facts, most-cited domains |
+| `logs` | Which crawlers really visit, checked against Google, Bing, OpenAI and Perplexity IP ranges; AI referrals |
+| `indexnow` | Announces changed URLs. Dry run by default; daily cap; refuses staging hosts |
+| `compare` | Before / after: fixed, new and still-open findings, and score changes |
+
+**Tested:**
+
+- `python3 seo-aeo-geo/scripts/seo.py selftest` runs 73 tests against local fixture websites, one with a known
+  problem of every kind and one clean. No internet is needed. GitHub Actions runs them on Python 3.9-3.13.
+- An independent code review found 33 bugs. Each was fixed and now has its own regression test.
+- The tools were also run against a live bilingual (English and Arabic) site.
+- A check that cannot be measured is reported as **"not measured"**, never as a pass.
+
+## What the skill knows (December 2026)
+
+The method comes from real work on a live bilingual e-commerce site. In four weeks it went to about 4× daily Google
+clicks, about 2× indexed pages, 0 invalid product markup and its first ~1,900 AI-feature impressions. The method is
+updated with current official guidance and large studies; all sources are in [`docs/RESEARCH.md`](docs/RESEARCH.md).
+
+- **Being eligible for AI answers:**
+  - Google's AI features run on Search: indexed, snippet allowed, and **Search Console → Search generative AI
+    control** set to included.
+  - ChatGPT, Claude and Perplexity need their *search* crawlers allowed, through the CDN too, and the text present in
+    the raw HTML.
+- **Search vs training crawlers:** blocking GPTBot, ClaudeBot or Google-Extended does not remove you from answers.
+  The skill keeps the two decisions apart.
+- **What gets cited:** titles and headings that match buyers' questions, answer-first passages, real numbers,
+  quotes and sources, tables, a named author, honest dates, something only you can say, and mentions on other sites.
+- **Myths it refuses to sell:**
+  - llms.txt as a ranking lever;
+  - FAQ rich results (ended on 7 May 2026);
+  - a page per query variant;
+  - self-ranking listicles;
+  - date bumps;
+  - hidden text for LLMs.
 
 ## Install
 
 The skill is the `seo-aeo-geo/` folder.
 
-**Claude Code**
-
 ```bash
-# personal (all projects)
 git clone https://github.com/usmansharjeel619/seo-aeo-geo-skill.git
+# Claude Code (all projects)
 mkdir -p ~/.claude/skills && cp -r seo-aeo-geo-skill/seo-aeo-geo ~/.claude/skills/
-# or per project: copy it to <project>/.claude/skills/seo-aeo-geo
-```
-
-**OpenAI Codex**
-
-```bash
+# OpenAI Codex
 mkdir -p ~/.codex/skills && cp -r seo-aeo-geo-skill/seo-aeo-geo ~/.codex/skills/
+# optional: rendering and lab speed
+pip install playwright && python -m playwright install chromium
 ```
 
 **Any other agent:** tell it to read `seo-aeo-geo/SKILL.md` and follow it.
 
+**Optional keys,** set by you in the environment and never typed into chat:
+
+- `GOOGLE_API_KEY`: PageSpeed Insights and CrUX field data;
+- `INDEXNOW_KEY`: IndexNow.
+
 ## Use
 
-Ask your agent, for example:
+Ask your agent:
 
-- "Audit https://example.com for SEO, AEO and GEO and give me the plan."
-- "Our site doesn't show up in ChatGPT or Google. Here's the link: https://example.com. Fix it."
-- "Run the SEO audit again on https://example.com and compare with last month."
+- "Use the seo-aeo-geo skill on https://example.com and make it rank."
+- "Our site doesn't show up in ChatGPT or Google AI answers: https://example.com. Fix it."
+- "Run the SEO check again and compare it with last month."
 
-Or run the audit script yourself (Python 3.9+, standard library only):
+The agent asks its questions once, then works through to the end. Anything only you can do (signing in, DNS, CDN
+settings, posting on your social accounts, approving go-live) goes to an owner to-do list with exact steps.
 
-```bash
-python3 seo-aeo-geo/scripts/audit.py https://example.com --max-pages 20 --out ./seo-audit
-python3 seo-aeo-geo/scripts/audit.py https://example.com --pages https://example.com/ https://example.com/pricing   # re-check pages
-```
-
-The script writes `report.md` and `report.json` into the output folder. It is polite by design: a capped page sample
-(default 20) and a 1-second delay between requests.
-
-## What is inside
+## Layout
 
 ```
 seo-aeo-geo/
-├── SKILL.md                      workflow the agent follows
-├── scripts/audit.py              the auditor (no dependencies)
-├── references/
-│   ├── 00-ground-rules.md        safety: staging first, backups, facts only, no secrets
-│   ├── 01-audit.md               automated + manual baseline
-│   ├── 02-technical.md           hosts, robots.txt, sitemap, canonical, hreflang, 404s, JS rendering
-│   ├── 03-on-page.md             titles, descriptions, headings, landing pages, links, blog, second language
-│   ├── 04-structured-data.md     Organization, WebSite, Product, SoftwareApplication, FAQPage, BlogPosting
-│   ├── 05-ai-answer-engines.md   AI crawlers, Content-Signal, llms.txt, answer-first FAQ, entity, agent-ready
-│   ├── 06-feeds.md               merchant listings and Merchant Center feed (shops)
-│   ├── 07-indexing.md            Search Console, Bing, IndexNow
-│   ├── 08-speed.md               Core Web Vitals fixes with measured effects
-│   ├── 09-off-site.md            Business Profile, profiles, citations, links
-│   ├── 10-monitoring.md          weekly / monthly checklists and a yardstick
-│   ├── 11-mistakes.md            lessons that each cost a day or more
-│   └── platforms.md              Odoo, WordPress, Shopify, React/Vite SPA, Next.js, static, Cloudflare
-└── templates/                    robots.txt, llms.txt, JSON-LD examples, audit-report layout
+├── SKILL.md                    intake questions, non-stop workflow, phases, proof per step
+├── scripts/
+│   ├── seo.py                  the CLI (run, audit, crawl, render, speed, content, schema, …)
+│   ├── audit.py                v1-compatible wrapper (= seo.py audit)
+│   ├── seokit/                 the tools (net, page, robots, sitemap, audit, crawl, render, speed, content,
+│   │                           schema, schemagen, llms, presence, gsc, citations, logs, indexnow, compare, report)
+│   └── tests/                  fixture websites and the test suite
+├── references/                 00 ground rules … 12 strategy, platforms.md, tools.md
+└── templates/                  facts.json, prompts.txt, robots.txt, llms.txt, JSON-LD examples, report layout
 ```
 
 ## Ground rules the skill enforces
 
-- **Staging first;** the owner approves anything that goes live. Back up before every live change.
-- **Facts only:** no invented reviews, ratings, numbers, approvals or partner claims; no doorway pages; no filler.
-- **No secrets:** the agent never types passwords, keys or tokens. The owner signs in to Search Console, Bing and the
-  CDN.
-- **Polite to the live site:** sampled checks, no full crawls from scripts, search tool quotas respected.
+- **Staging first** (default mode). The owner approves going live. Back up before every live change.
+- **Facts only.** No invented reviews, ratings, numbers, quotes, approvals or partner claims. No doorway or scaled
+  pages and no filler. A person checks every generated title, description, JSON-LD field and alt text.
+- **No secrets.** The agent never types passwords, keys or tokens.
+- **Polite to the site.** Capped samples, delays, a request budget, a crawl that obeys robots.txt, no scraping of
+  search result pages.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Ideas from other open-source SEO skills are credited in `docs/RESEARCH.md`. No code was
+copied.

@@ -52,3 +52,11 @@ it.
 
 After the first fetch, read the Merchant Center diagnostics: item counts against the feed, and price or stock
 mismatches.
+
+## Other feeds and rules (2026)
+
+- **ChatGPT shopping:** OpenAI accepts merchant product feeds through the Agentic Commerce Protocol; the owner applies
+  at chatgpt.com/merchants. Do this after Merchant Center works. It is optional.
+- **AI-generated images** in Merchant Center need IPTC `TrainedAlgorithmicMedia` metadata, and AI-written titles and
+  descriptions need their own label.
+- Keep Merchant Center and Business Profile data current. Google's AI features use them directly.
