@@ -4,14 +4,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
       - name: Tests (standard library only, no internet)
-        run: python3 seo-aeo-geo/scripts/seo.py selftest
+        run: uv run --no-project --python ${{ matrix.python }} python seo-aeo-geo/scripts/seo.py selftest
       - name: CLI help
-        run: python3 seo-aeo-geo/scripts/seo.py --help
+        run: uv run --no-project --python ${{ matrix.python }} python seo-aeo-geo/scripts/seo.py --help
